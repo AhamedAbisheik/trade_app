@@ -30,23 +30,18 @@ class WatchlistCubit extends Cubit<WatchlistState> {
       emit(state.copyWith(isLoading: false, errorMessage: error.toString()));
     }
   }
+Future<void> _saveAndEmit(
+  List<Watchlist> watchlists, {
+  String? selectedId,
+}) async {
+  await _repository.saveWatchlists(watchlists);
 
-  Future<void> _saveAndEmit(
-    List<Watchlist> watchlists, {
-    String? selectedId,
-  }) async {
-    await _repository.saveWatchlists(watchlists);
-
-    if (isClosed) return;
-
-    emit(
-      state.copyWith(
-        watchlists: watchlists,
-        selectedWatchlistId: selectedId ?? state.selectedWatchlistId,
-        clearError: true,
-      ),
-    );
-  }
+  emit(state.copyWith(
+    watchlists: watchlists,
+    selectedWatchlistId: selectedId ?? state.selectedWatchlistId,
+    errorMessage: null,
+  ));
+}
 
   Future<void> createWatchlist(String name) async {
     final trimmedName = name.trim();
@@ -77,20 +72,46 @@ class WatchlistCubit extends Cubit<WatchlistState> {
 
     await _saveAndEmit(updated);
   }
+Future<void> deleteWatchlist(String watchlistId) async {
+  final currentWatchlists = state.watchlists;
 
-  Future<void> deleteWatchlist(String id) async {
-    if (state.watchlists.length <= 1) return;
-
-    final updated = state.watchlists
-        .where((watchlist) => watchlist.id != id)
-        .toList();
-
-    final nextSelectedId = state.selectedWatchlistId == id
-        ? updated.first.id
-        : state.selectedWatchlistId;
-
-    await _saveAndEmit(updated, selectedId: nextSelectedId);
+  if (currentWatchlists.length <= 1) {
+    emit(state.copyWith(
+      errorMessage: 'At least one watchlist must remain.',
+    ));
+    return;
   }
+
+  final updatedWatchlists = currentWatchlists
+      .where((watchlist) => watchlist.id != watchlistId)
+      .toList();
+
+  if (updatedWatchlists.length == currentWatchlists.length) {
+    return;
+  }
+
+  final selectedId = state.selectedWatchlistId == watchlistId
+      ? updatedWatchlists.first.id
+      : state.selectedWatchlistId;
+
+  await _saveAndEmit(
+    updatedWatchlists,
+    selectedId: selectedId,
+  );
+}
+  // Future<void> deleteWatchlist(String id) async {
+  //   if (state.watchlists.length <= 1) return;
+
+  //   final updated = state.watchlists
+  //       .where((watchlist) => watchlist.id != id)
+  //       .toList();
+
+  //   final nextSelectedId = state.selectedWatchlistId == id
+  //       ? updated.first.id
+  //       : state.selectedWatchlistId;
+
+  //   await _saveAndEmit(updated, selectedId: nextSelectedId);
+  // }
 
   void selectWatchlist(String id) {
     if (!state.watchlists.any((item) => item.id == id)) {

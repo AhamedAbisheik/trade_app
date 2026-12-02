@@ -107,9 +107,11 @@ class WatchlistScreen extends StatelessWidget {
             icon: const Icon(Icons.edit_outlined),
           ),
           IconButton(
+            icon: const Icon(Icons.delete_outline, color: Colors.red),
             tooltip: 'Delete watchlist',
-            onPressed: () => _confirmDelete(context, watchlist),
-            icon: const Icon(Icons.delete_outline, color: AppTheme.negative),
+            onPressed: () {
+              _showDeleteConfirmation(context, watchlist);
+            },
           ),
           IconButton(
             tooltip: 'Add stock',
@@ -118,6 +120,34 @@ class WatchlistScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  void _showDeleteConfirmation(BuildContext context, Watchlist watchlist) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Delete Watchlist'),
+          content: Text('Are you sure you want to delete "${watchlist.name}"?'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.pop(dialogContext);
+
+                await context.read<WatchlistCubit>().deleteWatchlist(
+                  watchlist.id,
+                );
+              },
+              child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -210,38 +240,38 @@ class WatchlistScreen extends StatelessWidget {
     );
   }
 
-  void _confirmDelete(BuildContext context, Watchlist watchlist) {
-    if (context.read<WatchlistCubit>().state.watchlists.length <= 1) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('At least one watchlist is required.')),
-      );
-      return;
-    }
+  // void _confirmDelete(BuildContext context, Watchlist watchlist) {
+  //   if (context.read<WatchlistCubit>().state.watchlists.length <= 1) {
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(content: Text('At least one watchlist is required.')),
+  //     );
+  //     return;
+  //   }
 
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Delete Watchlist?'),
-          content: Text('Delete "${watchlist.name}" and its saved stock list?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Cancel'),
-            ),
-            FilledButton(
-              onPressed: () {
-                context.read<WatchlistCubit>().deleteWatchlist(watchlist.id);
+  //   showDialog(
+  //     context: context,
+  //     builder: (dialogContext) {
+  //       return AlertDialog(
+  //         title: const Text('Delete Watchlist?'),
+  //         content: Text('Delete "${watchlist.name}" and its saved stock list?'),
+  //         actions: [
+  //           TextButton(
+  //             onPressed: () => Navigator.pop(dialogContext),
+  //             child: const Text('Cancel'),
+  //           ),
+  //           FilledButton(
+  //             onPressed: () {
+  //               context.read<WatchlistCubit>().deleteWatchlist(watchlist.id);
 
-                Navigator.pop(dialogContext);
-              },
-              child: const Text('Delete'),
-            ),
-          ],
-        );
-      },
-    );
-  }
+  //               Navigator.pop(dialogContext);
+  //             },
+  //             child: const Text('Delete'),
+  //           ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  // }
 
   void _showStockPicker(BuildContext context) {
     showModalBottomSheet(
