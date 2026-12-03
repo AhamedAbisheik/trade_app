@@ -226,3 +226,7 @@ Flutter Developer
 ## Assignment
 
 021 Trading App Flutter Assignment – December 2026.
+
+## Walkthrough Video
+
+[Watch 021 Trading App Demo](https://drive.google.com/file/d/1B8Q9PxNuwe6jnZILGs1deMOvylsa8hkx/view?usp=drive_link)
